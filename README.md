@@ -82,56 +82,17 @@ For local Docker installation, see the complete guide below.
 
 ## Guía Rápida
 
-### 1️⃣ Verifica el almacenamiento disponible
+### GitHub Codespaces
 
-```bash
-df -h
-```
+Abre el repositorio en Codespaces. El contenedor de Windows se inicia automáticamente y Codespaces reenvía el puerto 8006 para abrir el escritorio. El disco de Windows se guarda en el volumen Docker `windows-data`, así que al detener y volver a abrir **el mismo Codespace** no se vuelve a descargar ni instalar Windows.
 
-Escoge la partición con más espacio libre.
-
-### 2️⃣ Crea la carpeta de datos para Docker
-
-```bash
-sudo mkdir -p /tmp/docker-data
-```
-
-### 3️⃣ Configura Docker
-
-Edita el archivo:
-
-```bash
-sudo nano /etc/docker/daemon.json
-```
-
-Agrega:
-
-```json
-{
-  "data-root": "/tmp/docker-data"
-}
-```
-
-### 4️⃣ Reinicia tu Codespace
-
-Para aplicar los cambios de configuración.
-
-### 5️⃣ Verifica Docker
-
-```bash
-docker info
-```
-
-Asegúrate de que `Docker Root Dir` sea `/tmp/docker-data`.
+No cambies el `data-root` de Docker a `/tmp`: ese almacenamiento es temporal y puede llenar el disco del Codespace. Eliminar el Codespace o ejecutar `docker compose -f windows10.yml down -v` elimina también el volumen y sus datos.
 
 ---
 
 ## 🧱 Archivo `windows10.yml`
 
 ```yaml
-# Antes de ejecutar docker-compose up, ejecuta:
-# bash check_github_follow.sh || exit 1
-# Si no sigues a https://github.com/jephersonRD, el entorno no se iniciará.
 services:
   windows:
     image: dockurr/windows
@@ -140,16 +101,16 @@ services:
       VERSION: "10"
       USERNAME: ${WINDOWS_USERNAME}
       PASSWORD: ${WINDOWS_PASSWORD}
-      RAM_SIZE: "10G"
-      CPU_CORES: "4"
+      RAM_SIZE: "4G"
+      CPU_CORES: "2"
+      DISK_SIZE: "32G"
     cap_add:
       - NET_ADMIN
     ports:
       - "8006:8006"
       - "3389:3389/tcp"
     volumes:
-      - /tmp/docker-data:/mnt/disco1
-      - windows-data:/mnt/windows-data
+      - windows-data:/storage
     devices:
       - "/dev/kvm:/dev/kvm"
       - "/dev/net/tun:/dev/net/tun"
@@ -183,7 +144,7 @@ echo ".env" >> .gitignore
 ### Iniciar por primera vez
 
 ```bash
-docker-compose -f windows10.yml up
+docker compose -f windows10.yml up -d
 ```
 
 ### 🔌 Apagar la PC
@@ -200,7 +161,7 @@ docker stop windows
 
 - GitHub account (free tier supported)
 - Modern web browser (Chrome 90+, Firefox 88+, Edge 90+, Safari 14+)
-- 10GB+ available Codespace storage
+- 20GB+ free Codespace storage recommended
 - Stable internet connection (2 Mbps+ recommended)
 
 ### For Local Docker Installation
@@ -220,7 +181,7 @@ docker stop windows
 Start the Windows container:
 
 ```bash
-docker-compose -f windows10.yml up -d
+docker compose -f windows10.yml up -d
 ```
 
 ### Stop Windows Environment
@@ -332,7 +293,7 @@ environment:
 
 ### Can I install additional software?
 
-Yes! You have full administrator access. Installed software persists in Docker volumes between restarts.
+Yes! You have full administrator access. Installed software persists when you restart or resume the same Codespace. Deleting the Codespace also deletes its Docker volumes.
 
 ### Does this work on GitHub free tier?
 
@@ -352,7 +313,7 @@ Your Windows environment runs in an isolated Docker container within your privat
 
 ### Can I access my files from outside?
 
-Yes, files stored in Docker volumes persist between sessions. You can also mount external volumes or use cloud storage within Windows.
+Yes, files stored in Docker volumes persist when you resume the same Codespace. You can also use cloud storage within Windows. Deleting the Codespace deletes its local Docker volumes.
 
 ### What internet speed do I need?
 
