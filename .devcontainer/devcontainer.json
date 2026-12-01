@@ -1,0 +1,19 @@
+{
+  "name": "PC-Free",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
+  },
+  "forwardPorts": [8006, 3389],
+  "portsAttributes": {
+    "8006": {
+      "label": "Windows desktop",
+      "onAutoForward": "openBrowser"
+    },
+    "3389": {
+      "label": "Windows RDP",
+      "onAutoForward": "silent"
+    }
+  },
+  "postStartCommand": "docker compose -f windows10.yml up -d"
+}
